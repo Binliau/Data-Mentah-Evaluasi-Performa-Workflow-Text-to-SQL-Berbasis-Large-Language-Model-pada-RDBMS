@@ -1,0 +1,158 @@
+{
+  "EASY-01": {
+    "question": "Berapa jumlah total transaksi penjualan yang pernah terjadi?",
+    "sql": "SELECT COUNT(*) AS total_transaksi_penjualan\nFROM penjualan;"
+  },
+  "EASY-02": {
+    "question": "Berapa jumlah barang yang masih aktif?",
+    "sql": "SELECT COUNT(*) AS jumlah_barang_aktif\nFROM barang\nWHERE aktif = TRUE;"
+  },
+  "EASY-03": {
+    "question": "Berapa jumlah transfer yang terjadi di tahun 2024?",
+    "sql": "SELECT COUNT(*) AS jumlah_transfer_2024\nFROM transfer\nWHERE YEAR(tanggal) = 2024;"
+  },
+  "MEDIUM-01": {
+    "question": "Tampilkan semua gudang yang aktif",
+    "sql": "SELECT gudang_id, nama_gudang, alamat\nFROM gudang\nWHERE aktif = TRUE;"
+  },
+  "MEDIUM-02": {
+    "question": "Tampilkan semua kategori barang beserta deskripsinya",
+    "sql": "SELECT kategori_id, nama_kategori, deskripsi\nFROM kategori_barang\nORDER BY kategori_id;"
+  },
+  "MEDIUM-03": {
+    "question": "Siapa saja pengguna yang sudah tidak aktif?",
+    "sql": "SELECT username, nama_lengkap\nFROM users\nWHERE aktif = FALSE;"
+  },
+  "MEDIUM-04": {
+    "question": "Tampilkan daftar barang dengan satuan 'strip'",
+    "sql": "SELECT kode_barang, nama_barang, satuan\nFROM barang\nWHERE satuan = 'strip'\n  AND aktif = TRUE;"
+  },
+  "MEDIUM-05": {
+    "question": "Tampilkan 10 penjualan terbaru",
+    "sql": "SELECT penjualan_id, tanggal, nama_pembeli, jumlah, harga_satuan\nFROM penjualan\nORDER BY tanggal DESC\nLIMIT 10;"
+  },
+  "MEDIUM-06": {
+    "question": "Berapa total pendapatan penjualan per bulan di tahun 2024?",
+    "sql": "SELECT DATE_FORMAT(tanggal, '%Y-%m') AS bulan,\n       SUM(jumlah * harga_satuan)     AS total_pendapatan\nFROM penjualan\nWHERE YEAR(tanggal) = 2024\nGROUP BY DATE_FORMAT(tanggal, '%Y-%m');"
+  },
+  "MEDIUM-07": {
+    "question": "Siapa saja pembeli dan total belanja mereka?",
+    "sql": "SELECT nama_pembeli,\n       SUM(jumlah * harga_satuan) AS total_belanja\nFROM penjualan\nGROUP BY nama_pembeli;"
+  },
+  "MEDIUM-08": {
+    "question": "Berapa transaksi yang dicatat per user?",
+    "sql": "SELECT user_id,\n       COUNT(penjualan_id) AS jumlah_transaksi\nFROM penjualan\nGROUP BY user_id;"
+  },
+  "MEDIUM-09": {
+    "question": "Tampilkan total stok valid per kategori",
+    "sql": "SELECT kategori_id,\n       SUM(stok_belum_kadaluarsa) AS total_stok_valid\nFROM v_total_stok\nGROUP BY kategori_id\nORDER BY total_stok_valid DESC;"
+  },
+  "HARD-01": {
+    "question": "Berapa jumlah pengguna per role?",
+    "sql": "SELECT r.nama_role,\n       COUNT(u.user_id) AS jumlah_pengguna\nFROM roles r\nLEFT JOIN users u ON r.role_id = u.role_id\nGROUP BY r.role_id, r.nama_role\nORDER BY jumlah_pengguna DESC;"
+  },
+  "HARD-02": {
+    "question": "Tampilkan semua barang yang tidak kedaluwarsa (alat medis)",
+    "sql": "SELECT b.nama_barang, g.nama_gudang, bs.jumlah\nFROM batch_stok bs\nJOIN barang b ON bs.barang_id = b.barang_id\nJOIN gudang g ON bs.gudang_id = g.gudang_id\nJOIN kategori_barang k ON b.kategori_id = k.kategori_id\nWHERE bs.tanggal_kadaluarsa IS NULL\n  AND k.nama_kategori = 'Alat Medis';"
+  },
+  "HARD-03": {
+    "question": "Barang apa yang paling banyak ditransfer? (frekuensi dan total unit)",
+    "sql": "SELECT b.nama_barang,\n       COUNT(*) AS frekuensi_transfer,\n       SUM(t.jumlah) AS total_unit_transfer\nFROM transfer t\nJOIN barang b ON t.barang_id = b.barang_id\nGROUP BY b.barang_id\nORDER BY total_unit_transfer DESC;"
+  },
+  "HARD-04": {
+    "question": "Gudang mana yang paling banyak mengirimkan barang ke gudang lain?",
+    "sql": "SELECT g.nama_gudang AS gudang_pengirim,\n       COUNT(*) AS frekuensi_kirim,\n       SUM(t.jumlah) AS total_unit_dikirim\nFROM transfer t\nJOIN gudang g ON t.dari_gudang_id = g.gudang_id\nGROUP BY g.gudang_id\nORDER BY total_unit_dikirim DESC;"
+  },
+  "HARD-05": {
+    "question": "Berapa rata-rata dan harga tertinggi per kategori barang?",
+    "sql": "SELECT k.nama_kategori,\n       AVG(p.harga_satuan) AS rata_harga,\n       MAX(p.harga_satuan) AS harga_max\nFROM penjualan p\nJOIN barang b ON p.barang_id = b.barang_id\nJOIN kategori_barang k ON b.kategori_id = k.kategori_id\nGROUP BY k.kategori_id\nORDER BY rata_harga DESC;"
+  },
+  "HARD-06": {
+    "question": "Tampilkan penjualan bulan Januari 2025 lengkap dengan kategori",
+    "sql": "SELECT penjualan_id, tanggal, nama_barang, nama_kategori,\n       nama_gudang, jumlah_terjual, harga_satuan, total_nilai, nama_pembeli\nFROM v_penjualan_lengkap\nWHERE bulan = '2025-01'\nORDER BY tanggal;"
+  },
+  "HARD-07": {
+    "question": "Tampilkan semua barang dengan status stok kedaluwarsa",
+    "sql": "SELECT nama_barang, nama_kategori, nama_gudang,\n       stok_tersedia, tanggal_kadaluarsa, status_kedaluwarsa\nFROM v_stok_per_gudang\nWHERE status_kedaluwarsa = 'Kedaluwarsa'\nORDER BY tanggal_kadaluarsa;"
+  },
+  "EXTRA-01": {
+    "question": "Tampilkan total stok masker medis di setiap gudang",
+    "sql": "SELECT g.nama_gudang, SUM(bs.jumlah) AS total_stok_masker\nFROM batch_stok bs\nJOIN barang b  ON bs.barang_id = b.barang_id\nJOIN gudang g  ON bs.gudang_id = g.gudang_id\nWHERE b.nama_barang LIKE '%Masker%'\n  AND b.aktif = TRUE\n  AND g.aktif = TRUE\nGROUP BY g.gudang_id, g.nama_gudang\nORDER BY total_stok_masker DESC;"
+  },
+  "EXTRA-02": {
+    "question": "Gudang mana yang paling banyak melakukan penjualan?",
+    "sql": "SELECT g.nama_gudang,\n       COUNT(p.penjualan_id)   AS jumlah_transaksi,\n       SUM(p.jumlah)           AS total_unit_terjual\nFROM penjualan p\nJOIN gudang g ON p.gudang_id = g.gudang_id\nGROUP BY g.gudang_id, g.nama_gudang\nORDER BY jumlah_transaksi DESC\nLIMIT 1;"
+  },
+  "EXTRA-03": {
+    "question": "Tampilkan stok barang yang hampir kedaluwarsa dalam 30 hari ke depan",
+    "sql": "SELECT b.nama_barang, g.nama_gudang, bs.jumlah, bs.tanggal_kadaluarsa\nFROM batch_stok bs\nJOIN barang b ON bs.barang_id = b.barang_id\nJOIN gudang g ON bs.gudang_id = g.gudang_id\nWHERE bs.tanggal_kadaluarsa IS NOT NULL\n  AND bs.tanggal_kadaluarsa BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 30 DAY)\n  AND b.aktif = TRUE\n  AND g.aktif = TRUE\nORDER BY bs.tanggal_kadaluarsa;"
+  },
+  "EXTRA-04": {
+    "question": "Berapa total barang yang masuk (restock) ke Gudang Jakarta di tahun 2024?",
+    "sql": "SELECT SUM(r.jumlah) AS total_masuk\nFROM restock r\nJOIN gudang g  ON r.gudang_id = g.gudang_id\nWHERE g.nama_gudang LIKE '%Jakarta%'\n  AND YEAR(r.tanggal) = 2024;"
+  },
+  "EXTRA-05": {
+    "question": "Tampilkan barang yang stoknya sudah kedaluwarsa",
+    "sql": "SELECT b.nama_barang, g.nama_gudang, bs.jumlah, bs.tanggal_kadaluarsa\nFROM batch_stok bs\nJOIN barang b ON bs.barang_id = b.barang_id\nJOIN gudang g ON bs.gudang_id = g.gudang_id\nWHERE bs.tanggal_kadaluarsa < CURDATE()\n  AND b.aktif = TRUE\nORDER BY bs.tanggal_kadaluarsa;"
+  },
+  "EXTRA-06": {
+    "question": "Tampilkan penjualan obat-obatan di bulan Februari 2024",
+    "sql": "SELECT p.tanggal, b.nama_barang, g.nama_gudang,\n       p.jumlah, p.harga_satuan, p.nama_pembeli\nFROM penjualan p\nJOIN barang b          ON p.barang_id  = b.barang_id\nJOIN kategori_barang k ON b.kategori_id = k.kategori_id\nJOIN gudang g          ON p.gudang_id  = g.gudang_id\nWHERE k.nama_kategori = 'Obat-obatan'\n  AND DATE_FORMAT(p.tanggal, '%Y-%m') = '2024-02'\nORDER BY p.tanggal;"
+  },
+  "EXTRA-07": {
+    "question": "Tampilkan staf gudang yang paling banyak mencatat penjualan (dengan role)",
+    "sql": "SELECT u.nama_lengkap, r.nama_role,\n       COUNT(p.penjualan_id) AS jumlah_transaksi_dicatat\nFROM penjualan p\nJOIN users u ON p.user_id  = u.user_id\nJOIN roles r ON u.role_id  = r.role_id\nGROUP BY u.user_id, u.nama_lengkap, r.nama_role\nORDER BY jumlah_transaksi_dicatat DESC\nLIMIT 10;"
+  },
+  "EXTRA-08": {
+    "question": "Berapa rata-rata harga jual (rata, min, max) per kategori barang?",
+    "sql": "SELECT k.nama_kategori,\n       ROUND(AVG(p.harga_satuan), 0) AS rata_harga_satuan,\n       MIN(p.harga_satuan)           AS harga_terendah,\n       MAX(p.harga_satuan)           AS harga_tertinggi\nFROM penjualan p\nJOIN barang b          ON p.barang_id  = b.barang_id\nJOIN kategori_barang k ON b.kategori_id = k.kategori_id\nGROUP BY k.kategori_id, k.nama_kategori\nORDER BY rata_harga_satuan DESC;"
+  },
+  "EXTRA-09": {
+    "question": "Barang apa yang ada di stok tapi belum pernah terjual sama sekali?",
+    "sql": "SELECT b.kode_barang, b.nama_barang, k.nama_kategori, b.satuan\nFROM barang b\nJOIN kategori_barang k ON b.kategori_id = k.kategori_id\nWHERE b.aktif = TRUE\n  AND b.barang_id NOT IN (SELECT DISTINCT barang_id FROM penjualan)\nORDER BY k.nama_kategori, b.nama_barang;"
+  },
+  "EXTRA-10": {
+    "question": "Tampilkan gudang yang tidak pernah menerima transfer masuk",
+    "sql": "SELECT g.gudang_id, g.nama_gudang\nFROM gudang g\nWHERE g.aktif = TRUE\n  AND g.gudang_id NOT IN (SELECT DISTINCT ke_gudang_id FROM transfer)\nORDER BY g.gudang_id;"
+  },
+  "EXTRA-11": {
+    "question": "Berapa total pendapatan per kategori barang di setiap gudang tahun 2024?",
+    "sql": "SELECT k.nama_kategori,\n       g.nama_gudang,\n       SUM(p.jumlah * p.harga_satuan) AS total_pendapatan\nFROM penjualan p\nJOIN barang b          ON p.barang_id  = b.barang_id\nJOIN kategori_barang k ON b.kategori_id = k.kategori_id\nJOIN gudang g          ON p.gudang_id  = g.gudang_id\nWHERE YEAR(p.tanggal) = 2024\nGROUP BY k.kategori_id, k.nama_kategori, g.gudang_id, g.nama_gudang\nORDER BY k.nama_kategori, total_pendapatan DESC;"
+  },
+  "EXTRA-12": {
+    "question": "Tampilkan bulan dengan penjualan tertinggi untuk setiap gudang",
+    "sql": "SELECT g.nama_gudang, sub.bulan, sub.total_penjualan\nFROM gudang g\nJOIN (\n    SELECT gudang_id,\n           DATE_FORMAT(tanggal, '%Y-%m')      AS bulan,\n           SUM(jumlah * harga_satuan)         AS total_penjualan,\n           RANK() OVER (\n               PARTITION BY gudang_id\n               ORDER BY SUM(jumlah * harga_satuan) DESC\n           ) AS urutan\n    FROM penjualan\n    GROUP BY gudang_id, DATE_FORMAT(tanggal, '%Y-%m')\n) sub ON g.gudang_id = sub.gudang_id\nWHERE sub.urutan = 1\nORDER BY sub.total_penjualan DESC;"
+  },
+  "EXTRA-13": {
+    "question": "Barang mana yang paling cepat habis terjual dibanding stok awalnya?",
+    "sql": "SELECT b.nama_barang,\n       k.nama_kategori,\n       COALESCE(SUM(bs.jumlah), 0)             AS stok_sekarang,\n       COALESCE(SUM(p.jumlah), 0)              AS total_terjual,\n       CASE WHEN SUM(bs.jumlah) > 0\n            THEN ROUND(SUM(p.jumlah) / SUM(bs.jumlah) * 100, 1)\n            ELSE NULL END                       AS persen_terjual\nFROM barang b\nJOIN kategori_barang k ON b.kategori_id = k.kategori_id\nLEFT JOIN batch_stok bs ON b.barang_id = bs.barang_id\nLEFT JOIN penjualan  p  ON b.barang_id = p.barang_id\nWHERE b.aktif = TRUE\nGROUP BY b.barang_id, b.nama_barang, k.nama_kategori\nHAVING total_terjual > 0\nORDER BY persen_terjual DESC\nLIMIT 10;"
+  },
+  "EXTRA-14": {
+    "question": "Tampilkan tren penjualan bulanan masker medis dan sarung tangan sepanjang 2024",
+    "sql": "SELECT DATE_FORMAT(p.tanggal, '%Y-%m')   AS bulan,\n       b.nama_barang,\n       SUM(p.jumlah)                     AS total_unit_terjual,\n       SUM(p.jumlah * p.harga_satuan)    AS total_nilai\nFROM penjualan p\nJOIN barang b ON p.barang_id = b.barang_id\nWHERE b.nama_barang IN ('Masker Medis 3-ply Disposable', 'Sarung Tangan Latex Powder Free')\n  AND YEAR(p.tanggal) = 2024\nGROUP BY DATE_FORMAT(p.tanggal, '%Y-%m'), b.barang_id, b.nama_barang\nORDER BY bulan, b.nama_barang;"
+  },
+  "EXTRA-15": {
+    "question": "Gudang mana yang paling efisien? (rasio penjualan terhadap stok tertinggi)",
+    "sql": "SELECT g.nama_gudang,\n       COALESCE(stok.total_stok, 0)     AS total_stok,\n       COALESCE(jual.total_terjual, 0)  AS total_terjual,\n       CASE WHEN stok.total_stok > 0\n            THEN ROUND(jual.total_terjual / stok.total_stok * 100, 1)\n            ELSE 0 END                  AS efisiensi_persen\nFROM gudang g\nLEFT JOIN (\n    SELECT gudang_id, SUM(jumlah) AS total_stok\n    FROM batch_stok GROUP BY gudang_id\n) stok ON g.gudang_id = stok.gudang_id\nLEFT JOIN (\n    SELECT gudang_id, SUM(jumlah) AS total_terjual\n    FROM penjualan GROUP BY gudang_id\n) jual ON g.gudang_id = jual.gudang_id\nWHERE g.aktif = TRUE\nORDER BY efisiensi_persen DESC;"
+  },
+  "EXTRA-16": {
+    "question": "Tampilkan riwayat lengkap pergerakan masker medis (restock, transfer, penjualan)",
+    "sql": "SELECT 'Restock'   AS jenis_transaksi, r.tanggal, g.nama_gudang AS lokasi,\n       r.jumlah,   NULL AS ke_gudang,  u.nama_lengkap AS user\nFROM restock r\nJOIN gudang g ON r.gudang_id = g.gudang_id\nJOIN barang b ON r.barang_id = b.barang_id\nLEFT JOIN users u ON r.user_id = u.user_id\nWHERE b.nama_barang LIKE '%Masker%'\n\nUNION ALL\n\nSELECT 'Transfer Keluar', t.tanggal, g_dari.nama_gudang,\n       t.jumlah, g_ke.nama_gudang, u.nama_lengkap\nFROM transfer t\nJOIN gudang g_dari ON t.dari_gudang_id = g_dari.gudang_id\nJOIN gudang g_ke   ON t.ke_gudang_id   = g_ke.gudang_id\nJOIN barang b      ON t.barang_id      = b.barang_id\nLEFT JOIN users u  ON t.user_id        = u.user_id\nWHERE b.nama_barang LIKE '%Masker%'\n\nUNION ALL\n\nSELECT 'Penjualan', p.tanggal, g.nama_gudang,\n       p.jumlah, p.nama_pembeli, u.nama_lengkap\nFROM penjualan p\nJOIN gudang g ON p.gudang_id = g.gudang_id\nJOIN barang b ON p.barang_id = b.barang_id\nLEFT JOIN users u ON p.user_id = u.user_id\nWHERE b.nama_barang LIKE '%Masker%'\n\nORDER BY tanggal, jenis_transaksi;"
+  },
+  "EXTRA-17": {
+    "question": "Kategori barang mana yang menghasilkan pendapatan tertinggi per bulan secara konsisten sepanjang 2024?",
+    "sql": "SELECT k.nama_kategori,\n       COUNT(DISTINCT DATE_FORMAT(p.tanggal, '%Y-%m')) AS bulan_aktif,\n       SUM(p.jumlah * p.harga_satuan)                  AS total_pendapatan_2024,\n       ROUND(AVG(monthly.total), 0)                    AS rata_pendapatan_per_bulan\nFROM penjualan p\nJOIN barang b          ON p.barang_id  = b.barang_id\nJOIN kategori_barang k ON b.kategori_id = k.kategori_id\nJOIN (\n    SELECT b2.kategori_id,\n           DATE_FORMAT(p2.tanggal, '%Y-%m') AS bulan,\n           SUM(p2.jumlah * p2.harga_satuan) AS total\n    FROM penjualan p2\n    JOIN barang b2 ON p2.barang_id = b2.barang_id\n    WHERE YEAR(p2.tanggal) = 2024\n    GROUP BY b2.kategori_id, DATE_FORMAT(p2.tanggal, '%Y-%m')\n) monthly ON k.kategori_id = monthly.kategori_id\nWHERE YEAR(p.tanggal) = 2024\nGROUP BY k.kategori_id, k.nama_kategori\nHAVING bulan_aktif >= 6\nORDER BY total_pendapatan_2024 DESC;"
+  },
+  "EXTRA-18": {
+    "question": "Tampilkan perbandingan penjualan semester 1 vs semester 2 tahun 2024 untuk setiap gudang",
+    "sql": "SELECT g.nama_gudang,\n       SUM(CASE WHEN MONTH(p.tanggal) BETWEEN 1 AND 6\n                THEN p.jumlah * p.harga_satuan ELSE 0 END) AS pendapatan_sem1,\n       SUM(CASE WHEN MONTH(p.tanggal) BETWEEN 7 AND 12\n                THEN p.jumlah * p.harga_satuan ELSE 0 END) AS pendapatan_sem2,\n       SUM(p.jumlah * p.harga_satuan)                      AS total_2024,\n       ROUND(\n           (SUM(CASE WHEN MONTH(p.tanggal) BETWEEN 7 AND 12\n                     THEN p.jumlah * p.harga_satuan ELSE 0 END)\n            - SUM(CASE WHEN MONTH(p.tanggal) BETWEEN 1 AND 6\n                       THEN p.jumlah * p.harga_satuan ELSE 0 END))\n           / NULLIF(SUM(CASE WHEN MONTH(p.tanggal) BETWEEN 1 AND 6\n                             THEN p.jumlah * p.harga_satuan ELSE 0 END), 0) * 100\n       , 1)                                                 AS pertumbuhan_persen\nFROM penjualan p\nJOIN gudang g ON p.gudang_id = g.gudang_id\nWHERE YEAR(p.tanggal) = 2024\nGROUP BY g.gudang_id, g.nama_gudang\nORDER BY total_2024 DESC;"
+  },
+  "EXTRA-19": {
+    "question": "Gudang mana yang mengirim paling banyak ke Gudang Medan?",
+    "sql": "SELECT gudang_asal,\n       COUNT(transfer_id)    AS frekuensi,\n       SUM(jumlah_transfer)  AS total_unit\nFROM v_transfer_lengkap\nWHERE gudang_tujuan LIKE '%Medan%'\nGROUP BY dari_gudang_id, gudang_asal\nORDER BY total_unit DESC;"
+  },
+  "EXTRA-20": {
+    "question": "Siapa yang paling banyak mencatat restock di tahun 2024?",
+    "sql": "SELECT dicatat_oleh,\n       COUNT(restock_id)     AS jumlah_restock,\n       SUM(jumlah_restock)   AS total_unit_direstock\nFROM v_restock_lengkap\nWHERE tahun = '2024'\nGROUP BY user_id, dicatat_oleh\nORDER BY jumlah_restock DESC;"
+  }
+}
